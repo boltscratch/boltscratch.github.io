@@ -71,30 +71,30 @@
       const iframe = document.getElementById("websimFrame");
       const loader = document.getElementById("loader");
 
-      function buildTargetUrl() {
-        const url = new URL(BASE_URL);
-        const params = new URLSearchParams(window.location.search);
-        const hash = window.location.hash;
+function buildTargetUrl() {
+  const url = new URL(BASE_URL);
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash;
 
-        // preserve the params on the custom domain
-        if (params.has("runp")) {
-          url.searchParams.set("runp", params.get("runp"));
-        }
+  if (params.has("runp")) {
+    url.searchParams.set("runp", params.get("runp"));
+  }
 
-        if (params.has("projects")) {
-          url.searchParams.set("projects", params.get("projects"));
-        }
+  if (params.has("projects")) {
+    url.searchParams.set("projects", params.get("projects"));
+  }
 
-        if (params.has("extension=")) {
-          url.searchParams.set("extension=", params.get("extension="));
-        }
+  // Fixed: use "extension" without "=" and support multiple extensions
+  for (const extUrl of params.getAll("extension")) {
+    url.searchParams.append("extension", extUrl);
+  }
 
-        if (hash === "#editor") {
-          url.hash = "editor";
-        }
+  if (hash) {
+    url.hash = hash;
+  }
 
-        return url.toString();
-      }
+  return url.toString();
+}
 
       iframe.src = buildTargetUrl();
 
