@@ -85,6 +85,10 @@
           url.searchParams.set("projects", params.get("projects"));
         }
 
+        if (params.has("extension=")) {
+          url.searchParams.set("extension=", params.get("extension="));
+        }
+
         if (hash === "#editor") {
           url.hash = "editor";
         }
