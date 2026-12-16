@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" value="notranslate">
+<title>BoltScratch Embed</title>
+<style>
+.splash-screen{position:absolute;width:100%;height:100%;top:0;left:0;background-color:#4C97FF;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+.splash-screen[hidden]{display:none}
+.splash-spinner:after{content:" ";display:block;width:64px;height:64px;border-radius:50%;border:6px solid;border-color:#fff transparent #fff transparent;animation:splash-spinner 1.2s linear infinite;margin:0 auto 12px}
+@keyframes splash-spinner{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+html,body,#app{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#4C97FF}
+</style>
+</head>
+<body>
+<noscript><div class="splash-screen"><h1>This embed requires JavaScript</h1></div></noscript>
+<div class="splash-screen" id="splash-need-js"><div class="splash-spinner"></div><div id="splash-msg">Loading…</div></div>
+<script>
+(function(){
+  'use strict';
+  var splash = document.getElementById('splash-need-js');
+  window.SplashEnd = function(){ if(splash) splash.hidden = true; };
+
+  // Resolve what to load BEFORE embed scripts read location.search
+  // #spi=<scratch id>  → TurboWarp/Scratch project by ID
+  // #<boltscratch id>  → BoltScratch project from websim API
+  // empty              → no project_url (blank project / default)
+  try {
+    var hash = (location.hash || '').replace(/^#/, '');
+    var q = new URLSearchParams(location.search);
+    var projectUrl = q.get('project_url') || '';
+
+    // #spi=123456 → Scratch project
+    var spi = null;
+    var m = hash.match(/^spi=(\d+)/i);
+    if (m) spi = m[1];
+    if (!spi) {
+      var qs = q.get('spi');
+      if (qs && /^\d+$/.test(qs)) spi = qs;
+    }
+
+    if (spi) {
+      // Official Scratch project via TurboWarp project API style URL
+      // Embed expects project_url to an sb3 or uses project id routes.
+      // Standard: https://projects.scratch.mit.edu/<id> returns project token/json;
+      // TurboWarp embed uses ?project_url= for sb3 files. For Scratch IDs use path style.
+      // Many TW embeds use: ?project_url=https://projects.scratch.mit.edu/ID
+      q.set('project_url', 'https://projects.scratch.mit.edu/' + spi);
+      // clear hash so TW doesn't get confused
+      history.replaceState(null, '', location.pathname + '?' + q.toString());
+    } else if (hash && /^\d+$/.test(hash.split('&')[0].split('?')[0])) {
+      // #<boltscratch numeric id>
+      var bsId = hash.split('&')[0].split('?')[0];
+      var api = 'https://boltscratch--emesim2.on.websim.com/api/projects/' + encodeURIComponent(bsId);
+      // API may return metadata; try common sb3 download patterns
+      // Prefer direct sb3 if API serves file, else metadata.url
+      q.set('project_url', api + (api.indexOf('?')>=0?'&':'?') + 'format=sb3');
+      history.replaceState(null, '', location.pathname + '?' + q.toString());
+    } else if (!projectUrl) {
+      // nothing to load — leave blank; post-load we can inject starter if needed
+    }
+  } catch (e) { console.warn(e); }
+})();
+</script>
+<div id="app"></div>
+<!-- Official TurboWarp embed scripts (folder paths OK on GitHub Pages) -->
+<script src="js/pentapod/vendors~addon-settings~credits~editor~embed~fullscreen~player.68725e38bb432fcbee29.js"></script>
+<script src="js/pentapod/vendors~editor~embed~fullscreen~player.84b230dad2e96cbd0ad2.js"></script>
+<script src="js/pentapod/addon-settings~editor~embed~fullscreen~player.086dfaba0ac184f51fd8.js"></script>
+<script src="js/pentapod/embed.c72038304c3bab243559.js"></script>
+<script>
+(function(){
+  // Blue control icons + BoltScratch flags after boot
+  var FLAG="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDEyIDE0Ij48ZyBmaWxsPSIjOTk5Ij48cGF0aCBkPSJNMCAxNGgyVjBoLTJ6Ii8+PHBhdGggZD0iTTIgMWM0IDAgNCA0IDggNHY2Yy00IDAtNC00LTgtNHoiLz48L2c+PC9zdmc+";
+  function icons(){
+    document.querySelectorAll("img").forEach(function(img){
+      var bag=((img.className||"")+" "+(img.src||"")).toLowerCase();
+      if(/green-flag|greenflag/.test(bag)){ img.src=FLAG; img.style.filter="none"; }
+    });
+  }
+  try{new MutationObserver(icons).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+  setInterval(icons,2500);
+
+  function patchVM(vm){
+    if(!vm||!vm.runtime||vm.__bsEmbedPatched)return;
+    vm.__bsEmbedPatched=true; window.vm=vm; window.__bsVM=vm;
+    try{
+      vm.runtime._primitives=vm.runtime._primitives||{};
+      vm.runtime._primitives["boltscratchblocks_isBoltScratch"]=function(){return true;};
+      vm.runtime._primitives["boltscratchblocks_isTurbowarp"]=function(){return false;};
+    }catch(e){}
+  }
+  (function wait(){var vm=window.__bsVM||window.vm; if(vm&&vm.runtime){patchVM(vm);return;} setTimeout(wait,400);})();
+})();
+</script>
+</body></html>
