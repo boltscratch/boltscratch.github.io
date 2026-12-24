@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" value="notranslate">
+<meta name="theme-color" content="#111111">
+<title>BoltScratch Embed</title>
+<style>
+html,body,#app{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#111!important}
+.splash-screen{position:absolute;inset:0;background:#111!important;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;z-index:9999}
+.splash-screen[hidden]{display:none!important}
+.splash-spinner:after{content:" ";display:block;width:64px;height:64px;border-radius:50%;border:6px solid;border-color:#fff transparent #fff transparent;animation:bs-spin 1.2s linear infinite;margin:0 auto 12px}
+@keyframes bs-spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+/* kill any red/blue TW splash leftovers */
+body .splash-screen, #splash-need-js { background:#111!important; }
+</style>
+</head>
+<body>
+<div class="splash-screen" id="splash-need-js"><div class="splash-spinner"></div><div id="splash-msg">Loading…</div></div>
+<div id="app"></div>
+<script>
+(function(){
+  'use strict';
+  var splash = document.getElementById('splash-need-js');
+  var msg = document.getElementById('splash-msg');
+  window.SplashEnd = function(){ if (splash) splash.hidden = true; };
+
+  // Enable pause addon by default for embed controls
+  try {
+    var addons = {};
+    try { addons = JSON.parse(localStorage.getItem('tw:addons')||'{}')||{}; } catch(e) { addons = {}; }
+    addons.pause = Object.assign({}, addons.pause||{}, {enabled: true});
+    addons['editor-devtools'] = Object.assign({}, addons['editor-devtools']||{}, {enabled: false});
+    localStorage.setItem('tw:addons', JSON.stringify(addons));
+  } catch(e){}
+
+  var FLAG = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCwwLDEyLDE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjM0LC0xNzMpIj48ZyBmaWxsPSIjOTk5OTk5IiBzdHJva2UtbWl0ZXJsaW1pdD0iMTAiPjxnPjxwYXRoIGQ9Ik0yMzQsMTg3di0xNGgydjE0eiIgc3Ryb2tlPSJub25lIiBzdHJva2Utd2lkdGg9IjEiLz48cGF0aCBkPSJNMjM2LDE3NGMwLDAgMywtMSA1LDFjMiwyIDUsMSA1LDF2OGMwLDAgLTMsMSAtNSwtMWMtMiwtMiAtNSwtMSAtNSwtMXoiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLXdpZHRoPSIxIi8+PHBhdGggZD0iTTIzNS4xMDMyNywxODIuMDk0NzR2LTguMDc1NjNoMS4xNDE4YzAsMCAwLjQyNzc5LDQuNzQ1NjUgMC4zNjI2Myw2LjUwODMxYy0wLjAwMTgxLDAuMDQ4OTQgLTAuNDI5MTYsMC45OTczMSAtMC42Mjc5NywxLjU2OTUzYy0wLjA4Njg3LDAuMjUwMDIgLTAuMDQ5MDcsMC40MjgyNCAtMC4wNDkwNywwLjQyODI0eiIgc3Ryb2tlPSIjMDAwMDAwIiBzdHJva2Utd2lkdGg9IjAiLz48L2c+PC9nPjwvZz48L3N2Zz4=";
+  var PAUSE = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMSIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCwwLDExLDE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjM0LjUsLTE3MykiPjxnIGZpbGw9IiM5OTk5OTkiIHN0cm9rZT0ibm9uZSIgc3Ryb2tlLW1pdGVybGltaXQ9IjEwIj48Zz48cGF0aCBkPSJNMjM0LjUsMTczaDR2MTRoLTR6Ii8+PHBhdGggZD0iTTI0MS41LDE3M2g0djE0aC00eiIvPjwvZz48L2c+PC9nPjwvc3ZnPg==";
+  var RESUME = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCwwLDEyLDE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjM0LC0xNzMpIj48ZyBmaWxsPSIjOTk5OTk5IiBzdHJva2U9Im5vbmUiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCI+PHBhdGggZD0iTTIzNCwxNzNsMTIsN2wtMTIsN3oiLz48L2c+PC9nPjwvc3ZnPg==";
+  var STOP = "data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCwwLDE0LDE0Ij48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMjMzLC0xNzMpIj48ZyBmaWxsPSIjOTk5OTk5IiBzdHJva2U9Im5vbmUiIHN0cm9rZS1taXRlcmxpbWl0PSIxMCI+PHBhdGggZD0iTTIzMywxODN2LTZsNCwtNGg2bDQsNHY2bC00LDRoLTZ6Ii8+PC9nPjwvZz48L3N2Zz4=";
+
+  function setMsg(t){ if(msg) msg.textContent = t; }
+
+  
+  // Load songs.json from project when possible
+  function loadJSZip(){
+    return new Promise(function(resolve,reject){
+      if (window.JSZip) return resolve(window.JSZip);
+      var s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
+      s.onload=function(){resolve(window.JSZip)};
+      s.onerror=function(){reject(new Error('jszip'))};
+      document.head.appendChild(s);
+    });
+  }
+  function extractSongsFromBlob(blob){
+    return loadJSZip().then(function(JSZip){
+      return JSZip.loadAsync(blob).then(function(zip){
+        var f=zip.file('songs.json');
+        if(!f) return null;
+        return f.async('string').then(function(t){
+          try {
+            var data=JSON.parse(t);
+            window.__bsSongsProject=data;
+            try{ localStorage.setItem('bs:songs:project', JSON.stringify(data)); }catch(e){}
+            return data;
+          } catch(e){ return null; }
+        });
+      });
+    }).catch(function(){return null;});
+  }
+
+  // Load Scratch project via TurboWarp trampoline (token required)
+  function loadScratchProjectId(id){
+    setMsg('Fetching project…');
+    return fetch('https://trampoline.turbowarp.org/api/projects/' + encodeURIComponent(id))
+      .then(function(r){
+        if (r.status === 404) throw new Error('Project not found or unshared');
+        if (!r.ok) throw new Error('Metadata HTTP ' + r.status);
+        return r.json();
+      })
+      .then(function(meta){
+        var token = meta.project_token || meta.projectToken;
+        if (!token) throw new Error('No project token');
+        setMsg('Downloading project…');
+        return fetch('https://projects.scratch.mit.edu/' + encodeURIComponent(id) + '?token=' + encodeURIComponent(token));
+      })
+      .then(function(r){
+        if (!r.ok) throw new Error('Project data HTTP ' + r.status);
+        return r.arrayBuffer();
+      })
+      .then(function(buf){
+        var blob = new Blob([buf], {type: 'application/octet.stream'});
+        return extractSongsFromBlob(blob).then(function(){ return URL.createObjectURL(blob); });
+      });
+  }
+
+  function injectScripts(projectUrl){
+    if (projectUrl) {
+      var q = new URLSearchParams(location.search);
+      q.set('project_url', projectUrl);
+      // keep other params
+      history.replaceState(null, '', location.pathname + '?' + q.toString());
+    }
+    var scripts = [
+      'js/pentapod/vendors~addon-settings~credits~editor~embed~fullscreen~player.68725e38bb432fcbee29.js',
+      'js/pentapod/vendors~editor~embed~fullscreen~player.84b230dad2e96cbd0ad2.js',
+      'js/pentapod/addon-settings~editor~embed~fullscreen~player.086dfaba0ac184f51fd8.js',
+      'js/pentapod/embed.c72038304c3bab243559.js'
+    ];
+    var i = 0;
+    function next(){
+      if (i >= scripts.length) {
+        setTimeout(postBoot, 800);
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = scripts[i++];
+      s.onload = next;
+      s.onerror = function(){ setMsg('Failed to load player script'); };
+      document.body.appendChild(s);
+    }
+    next();
+  }
+
+  function fixIcons(){
+    document.querySelectorAll('img').forEach(function(img){
+      var bag = ((img.className||'')+' '+(img.alt||'')+' '+(img.title||'')+' '+(img.src||'')).toLowerCase();
+      // only replace known control icons; avoid replacing logos
+      if (/green-flag|greenflag/.test(bag) || (/flag/.test(bag) && /control|stage|player|gui/.test(bag))) {
+        img.src = FLAG; img.style.filter = 'none'; img.dataset.bs = 'flag';
+      } else if (/pause/.test(bag) && !/resume/.test(bag)) {
+        img.src = PAUSE; img.style.filter = 'none'; img.dataset.bs = 'pause';
+      } else if (/resume/.test(bag) || (img.dataset.bs === 'pause' && /play/.test(bag))) {
+        // when paused, UI may show play/resume
+        if (/resume|play/.test(bag)) { img.src = RESUME; img.style.filter = 'none'; img.dataset.bs = 'resume'; }
+      } else if (/stop/.test(bag)) {
+        img.src = STOP; img.style.filter = 'none'; img.dataset.bs = 'stop';
+      }
+    });
+    // paused state: buttons that were pause often toggle class
+    document.querySelectorAll('[class*="pause"],[class*="Pause"]').forEach(function(el){
+      var img = el.querySelector && el.querySelector('img');
+      if (img && /paused|is-paused|resume/i.test(el.className||'')) {
+        img.src = RESUME; img.dataset.bs = 'resume';
+      } else if (img && img.dataset.bs === 'pause') {
+        img.src = PAUSE;
+      }
+    });
+  }
+
+  function postBoot(){
+    try {
+      var q = new URLSearchParams(location.search);
+      var pu = q.get('project_url');
+      if (pu && /\.sb3(\?|$)/i.test(pu) || (pu && pu.indexOf('blob:')===0)) {
+        fetch(pu).then(function(r){return r.blob()}).then(extractSongsFromBlob).catch(function(){});
+      }
+    } catch(e){}
+
+    try { new MutationObserver(fixIcons).observe(document.documentElement, {childList:true,subtree:true,attributes:true}); } catch(e){}
+    setInterval(fixIcons, 1500);
+    fixIcons();
+
+    function patchVM(vm){
+      if (!vm || !vm.runtime || vm.__bsEmbedPatched) return;
+      vm.__bsEmbedPatched = true;
+      window.vm = vm; window.__bsVM = vm;
+      try {
+        vm.runtime._primitives = vm.runtime._primitives || {};
+        vm.runtime._primitives['boltscratchblocks_isBoltScratch'] = function(){ return true; };
+        vm.runtime._primitives['boltscratchblocks_isTurbowarp'] = function(){ return false; };
+      } catch(e){}
+    }
+    (function wait(){
+      var vm = window.__bsVM || window.vm;
+      if (vm && vm.runtime) { patchVM(vm); return; }
+      setTimeout(wait, 400);
+    })();
+  }
+
+  // Resolve what to load
+  (async function bootstrap(){
+    try {
+      var hash = (location.hash||'').replace(/^#/, '');
+      var q = new URLSearchParams(location.search);
+      var existing = q.get('project_url');
+
+      var spi = null;
+      var m = hash.match(/^spi=(\d+)/i);
+      if (m) spi = m[1];
+      if (!spi && q.get('spi') && /^\d+$/.test(q.get('spi'))) spi = q.get('spi');
+      // turbowarp-style path not used here
+
+      if (spi) {
+        var blobUrl = await loadScratchProjectId(spi);
+        injectScripts(blobUrl);
+        return;
+      }
+
+      if (hash && /^\d+$/.test(hash.split('&')[0].split('?')[0])) {
+        var bsId = hash.split('&')[0].split('?')[0];
+        var api = 'https://boltscratch--emesim2.on.websim.com/api/projects/' + encodeURIComponent(bsId) + '?format=sb3';
+        injectScripts(api);
+        return;
+      }
+
+      if (existing) {
+        injectScripts(null); // already in query
+        return;
+      }
+
+      // blank
+      injectScripts(null);
+    } catch (err) {
+      console.error(err);
+      setMsg(String(err && err.message ? err.message : err));
+      // still try to load player shell
+      injectScripts(null);
+    }
+  })();
+})();
+</script>
+</body></html>
